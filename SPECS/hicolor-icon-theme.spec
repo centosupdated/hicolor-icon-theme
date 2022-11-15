@@ -1,14 +1,19 @@
 Name: hicolor-icon-theme
 Version: 0.17
-Release: 12%{?dist}
+Release: 13%{?dist}
 Summary: Basic requirement for icon themes
 
 License: GPLv2+
 URL: https://www.freedesktop.org/wiki/Software/icon-theme/
 Source0: https://icon-theme.freedesktop.org/releases/%{name}-%{version}.tar.xz
 
+# https://bugzilla.redhat.com/show_bug.cgi?id=2090173
+Patch0: https://gitlab.freedesktop.org/xdg/default-icon-theme/-/commit/b3f1207.patch
+
 BuildArch: noarch
 
+BuildRequires: autoconf
+BuildRequires: automake
 BuildRequires: make
 
 %description
@@ -16,11 +21,13 @@ Contains the basic directories and files needed for icon theme support.
 
 %prep
 %setup -q
+%patch0 -p1
 
 # for some reason this file is executable in the tarball
 chmod 0644 COPYING
 
 %build
+autoreconf -vfi
 %configure
 
 %install
@@ -39,24 +46,41 @@ gtk-update-icon-cache --force %{_datadir}/icons/hicolor &>/dev/null || :
 %doc README
 %dir %{_datadir}/icons/hicolor
 %{_datadir}/icons/hicolor/16x16/
+%{_datadir}/icons/hicolor/16x16@2/
 %{_datadir}/icons/hicolor/22x22/
+%{_datadir}/icons/hicolor/22x22@2/
 %{_datadir}/icons/hicolor/24x24/
+%{_datadir}/icons/hicolor/24x24@2/
 %{_datadir}/icons/hicolor/32x32/
+%{_datadir}/icons/hicolor/32x32@2/
 %{_datadir}/icons/hicolor/36x36/
+%{_datadir}/icons/hicolor/36x36@2/
 %{_datadir}/icons/hicolor/48x48/
+%{_datadir}/icons/hicolor/48x48@2/
 %{_datadir}/icons/hicolor/64x64/
+%{_datadir}/icons/hicolor/64x64@2/
 %{_datadir}/icons/hicolor/72x72/
+%{_datadir}/icons/hicolor/72x72@2/
 %{_datadir}/icons/hicolor/96x96/
+%{_datadir}/icons/hicolor/96x96@2/
 %{_datadir}/icons/hicolor/128x128/
+%{_datadir}/icons/hicolor/128x128@2/
 %{_datadir}/icons/hicolor/192x192/
+%{_datadir}/icons/hicolor/192x192@2/
 %{_datadir}/icons/hicolor/256x256/
+%{_datadir}/icons/hicolor/256x256@2/
 %{_datadir}/icons/hicolor/512x512/
+%{_datadir}/icons/hicolor/512x512@2/
 %{_datadir}/icons/hicolor/scalable/
 %{_datadir}/icons/hicolor/symbolic/
 %{_datadir}/icons/hicolor/index.theme
 %ghost %{_datadir}/icons/hicolor/icon-theme.cache
 
 %changelog
+* Wed May 25 2022 Debarshi Ray <rishi@fedoraproject.org> - 0.17-13
+- Own Hi-DPI directories
+Resolves: #2090173
+
 * Mon Aug 09 2021 Mohan Boddu <mboddu@redhat.com> - 0.17-12
 - Rebuilt for IMA sigs, glibc 2.34, aarch64 flags
   Related: rhbz#1991688
